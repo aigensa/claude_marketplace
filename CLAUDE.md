@@ -22,28 +22,11 @@ This repo is a **custom Claude Code plugin marketplace** — a centralized colle
 | `.claude/commands/` | Claude Code slash commands |
 | `hooks/` | Claude Code hook scripts |
 
-## Bundles
-
-| Bundle | # | Description |
-|--------|---|-------------|
-| `ai-adoption` | 1 | AI adoption — skill discovery that matches workload descriptions to installable skills from this marketplace |
-| `git` | 1 | Local git operations — commit with configurable numbering and message conventions |
-| `github` | 14 | GitHub-hosted workflow — issues, PRs, CI loops, story lifecycle, board management, runner setup, sequential chore merging, and Mermaid diagrams |
-| `development-tools` | 4 | Developer utilities — debugging, experimentation, remote notebooks |
-| `cc` | 8 | Claude Code meta-skills — hooks, output styles, plugin scaffolding, skill creation, refactoring, syncing, validation, and project-context injection |
-| `architect` | 20 | Architecture guidance and code quality — ADRs, story design lifecycle, API/event contracts, implementation planning, design review, NFR gathering, reviews, fitness functions, registries, strategic and tactical scout questions |
-| `aws` | 3 | AWS infrastructure — architect guidance, CDK, CDK validation |
-| `content-specialized` | 5 | Content creation and specialized tools — writing, documentation, CUDA |
-| `design` | 4 | Design tools — CSS architecture, design systems, UX, content images |
-| `mobile` | 2 | Mobile testing — Android (Chromium) and iOS (WebKit) layout test automation |
-| `agile-team` | 11 | Agile dev team — full 5-agent TDD team or individual agents for controlled, single-agent delegation; `/pm build` orchestrates a fleet of specialist agents driven by the architect's implementation plan; `/pm:pull-request` routes PR creation to the active issue tracker |
-
 ## How Skill Resolution Works
 
 1. Claude Code reads `.claude-plugin/marketplace.json` → finds bundle sources at `./bundles/<name>`
 2. On install, it copies `bundles/<bundle>/` to the plugin cache (`~/.claude/plugins/cache/`)
 3. Each `bundles/<bundle>/skills/<name>` is a **real directory copy** of the skill content
-4. Canonical skill source lives in `.claude/skills/<name>/` and `skills/<name>/` (published copy)
 
 ## Skill Authoring Rules
 
@@ -69,15 +52,5 @@ If a skill requires broader access, justify it in a comment inside the frontmatt
 1. Create `bundles/<bundle>/skills/<namespace>:<name>/SKILL.md` directly in the appropriate bundle
 2. Declare allowed tools explicitly (least privilege — no wildcards)
 3. Update the bundle's `plugin.json` description and skill count
-4. Update `CLAUDE.md` bundles table
-5. Run `uv run scripts/hash_bundles.py` to regenerate `plugin.json` versions before committing
-6. Commit and push — marketplace auto-updates for users with `autoUpdate: true`
-
-## Local Development
-
-The marketplace install location symlinks here:
-```
-~/.claude/plugins/marketplaces/thesolutionarchitect_marketplace → <this repo>
-```
-
-To test changes locally, edit skills directly in `bundles/<bundle>/skills/<name>/`. No sync step needed — bundles are the single source of truth.
+4. Run `uv run scripts/hash_bundles.py` to regenerate `plugin.json` versions before committing
+5. Commit and push — marketplace auto-updates for users with `autoUpdate: true`
