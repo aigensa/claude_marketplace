@@ -22,6 +22,26 @@ This repo is a **custom Claude Code plugin marketplace** — a centralized colle
 | `.claude/commands/` | Claude Code slash commands |
 | `hooks/` | Claude Code hook scripts |
 
+<<<<<<< HEAD
+=======
+## Bundles
+
+| Bundle | # | Description |
+|--------|---|-------------|
+| `ai-adoption` | 1 | AI adoption — skill discovery that matches workload descriptions to installable skills from this marketplace |
+| `git` | 1 | Local git operations — commit with configurable numbering and message conventions |
+| `github` | 14 | GitHub-hosted workflow — issues, PRs, CI loops, story lifecycle, board management, runner setup, sequential chore merging, and Mermaid diagrams |
+| `development-tools` | 4 | Developer utilities — debugging, experimentation, remote notebooks |
+| `cc` | 8 | Claude Code meta-skills — hooks, output styles, plugin scaffolding, skill creation, refactoring, syncing, validation, and project-context injection |
+| `architect` | 20 | Architecture guidance and code quality — ADRs, story design lifecycle, API/event contracts, implementation planning, design review, NFR gathering, reviews, fitness functions, registries, strategic and tactical scout questions |
+| `aws` | 3 | AWS infrastructure — architect guidance, CDK, CDK validation |
+| `content-specialized` | 5 | Content creation and specialized tools — writing, documentation, CUDA |
+| `design` | 4 | Design tools — CSS architecture, design systems, UX, content images |
+| `mobile` | 2 | Mobile testing — Android (Chromium) and iOS (WebKit) layout test automation |
+| `verification` | 1 | Formal verification — scaffold SHACL-checked decision records, git-aware fact probes, Z3 scoring checks, and optional Alloy/TLA+/Lean models |
+| `agile-team` | 11 | Agile dev team — full 5-agent TDD team or individual agents for controlled, single-agent delegation; `/pm build` orchestrates a fleet of specialist agents driven by the architect's implementation plan; `/pm:pull-request` routes PR creation to the active issue tracker |
+
+>>>>>>> origin/main
 ## How Skill Resolution Works
 
 1. Claude Code reads `.claude-plugin/marketplace.json` → finds bundle sources at `./bundles/<name>`
