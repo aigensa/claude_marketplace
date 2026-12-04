@@ -5,7 +5,12 @@ hash_published_artifacts.py — Generate a deterministic manifest of all publish
 Canonical published paths:
   - skills/<name>/          — multi-file skill directories
   - commands/<name>.md      — single-file commands (excludes references/)
-  - agents/<name>.md        — single-file agents   (excludes references/)
+  - agents/<name>.md        — agents (excludes references/); optional siblings in agents/<name>/
+
+Each artifact carries:
+  - hash:  legacy content hash (unchanged semantics, see hash_artifact)
+  - files: [{path, hash}] — every shipped file, plain sha256, path relative to the
+           type root (skills/, commands/ or agents/), sorted by path
 
 Output: .claude-plugin/published-artifacts-manifest.json
 """
@@ -81,7 +86,53 @@ def _extract_description(entry_path: Path, entry_type: str) -> str:
         return ""
 
 
-def hash_artifact(entry_path: Path, entry_type: str) -> dict:
+def _plain_sha256(path: Path) -> str:
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _is_junk(rel: Path) -> bool:
+    """Files never shipped: caches and OS metadata. Unlike should_skip, keeps references/."""
+    return (
+        "__pycache__" in rel.parts
+        or rel.name in SKIP_FILES
+        or rel.suffix in SKIP_EXTENSIONS
+    )
+
+
+def list_files(entry_path: Path, entry_type: str, type_root: Path) -> list[dict]:
+    """
+    Every shipped file of an artifact as {path, hash}: plain sha256 of the bytes,
+    path relative to the type root (skills/ or agents/), sorted by path.
+
+    skill: all files under skills/<name>/ (references/ included).
+    agent/command: the .md file plus siblings under <type_root>/<stem>/ if that dir exists.
+    """
+    candidates = []
+    if entry_type == "skill":
+        candidates = [f for f in entry_path.rglob("*") if f.is_file()]
+    else:
+        candidates = [entry_path]
+        sibling_dir = entry_path.parent / entry_path.stem
+        if sibling_dir.is_dir():
+            candidates += [f for f in sibling_dir.rglob("*") if f.is_file()]
+
+    files = []
+    for f in candidates:
+        rel = f.relative_to(type_root)
+        if not _is_junk(rel):
+            files.append({"path": rel.as_posix(), "hash": _plain_sha256(f)})
+    files.sort(key=lambda e: e["path"])
+    return files
+
+
+def hash_artifact(entry_path: Path, entry_type: str, type_root: Path) -> dict:
+    """
+    hash: unchanged legacy semantics (skill: sha256 over "rel\0content" of non-reference
+          files joined by newlines; agent/command: sha256 of "name\0content").
+    files: [{path, hash}] with plain sha256 per file, see list_files.
+    """
+    files = list_files(entry_path, entry_type, type_root)
+
     if entry_type == "skill":
         # Compute relative path once per file (used for skip check, sort key, and content)
         pairs = []
@@ -92,21 +143,12 @@ def hash_artifact(entry_path: Path, entry_type: str) -> dict:
                     pairs.append((str(rel), f))
         pairs.sort(key=lambda p: p[0])
 
-        parts = []
-        rel_paths = []
-        for rel, f in pairs:
-            rel_paths.append(rel)
-            parts.append(f"{rel}\0{_read_content(f)}")
+        parts = [f"{rel}\0{_read_content(f)}" for rel, f in pairs]
+        legacy_hash = _sha256("\n".join(parts))
+    else:  # command or agent
+        legacy_hash = _sha256(f"{entry_path.name}\0{_read_content(entry_path)}")
 
-        return {
-            "hash": _sha256("\n".join(parts)),
-            "files": rel_paths,
-            "file_count": len(rel_paths),
-        }
-
-    else:  # command or agent — single file
-        canonical = f"{entry_path.name}\0{_read_content(entry_path)}"
-        return {"hash": _sha256(canonical), "files": [entry_path.name], "file_count": 1}
+    return {"hash": legacy_hash, "files": files, "file_count": len(files)}
 
 
 def discover_artifacts() -> list[tuple[str, str, Path]]:
@@ -150,7 +192,8 @@ def generate_manifest(output_path: Path) -> dict:
 
     artifacts = {}
     for name, artifact_type, entry_path in artifacts_list:
-        result = hash_artifact(entry_path, artifact_type)
+        type_root = {"skill": SKILLS_DIR, "command": COMMANDS_DIR, "agent": AGENTS_DIR}[artifact_type]
+        result = hash_artifact(entry_path, artifact_type, type_root)
 
         # Canonical path field: skills use "skills/<name>/SKILL.md" anchor,
         # commands/agents use their direct file path relative to repo root
