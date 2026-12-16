@@ -1,0 +1,17 @@
+name: dependabot-config
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  dependabot-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Public repo cannot use the private aigensa/actions action: vendored copy.
+      - run: python3 .github/scripts/check-dependabot.py "$GITHUB_WORKSPACE"
