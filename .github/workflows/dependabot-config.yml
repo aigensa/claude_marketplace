@@ -12,6 +12,6 @@ jobs:
   dependabot-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Public repo cannot use the private aigensa/actions action: vendored copy.
       - run: python3 .github/scripts/check-dependabot.py "$GITHUB_WORKSPACE"
