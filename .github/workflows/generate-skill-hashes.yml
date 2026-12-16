@@ -67,7 +67,7 @@ jobs:
           echo "Dispatched marketplace-updated event with inline manifest to agentic_skills_registry"
 
       - name: Upload manifest as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: published-artifacts-manifest
           path: .claude-plugin/published-artifacts-manifest.json
